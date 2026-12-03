@@ -2215,7 +2215,7 @@ END:VCALENDAR`;
         coupleVideo.querySelectorAll('source').forEach((srcEl) => {
           srcEl.addEventListener('error', handleVideoFallback);
         });
-        if (coupleVideo.error) {
+        if (coupleVideo.error || coupleVideo.networkState === coupleVideo.NETWORK_NO_SOURCE) {
           handleVideoFallback();
         }
 
