@@ -2172,6 +2172,7 @@ END:VCALENDAR`;
       const coupleVideo = document.getElementById('introCoupleVideo');
       let autoOpenTriggered = false;
       let autoOpenTimer = null;
+      let videoPlaybackFailed = false;
 
       function scheduleAutoUnroll() {
         if (autoOpenTriggered) return;
@@ -2183,6 +2184,18 @@ END:VCALENDAR`;
           }
         }, 3000);
       }
+
+      function handleVideoFallback() {
+        videoPlaybackFailed = true;
+        scheduleAutoUnroll();
+      }
+
+      // Allow tapping the scenery after roll-up (or if video playback fails) to open the scroll cleanly
+      document.addEventListener('click', function(e) {
+        if (!isOpen && (autoOpenTriggered || videoPlaybackFailed) && !e.target.closest('#musicToggleBtn, #ghibliBrideContainer, #ghibliModalOverlay, #royalScrollModal')) {
+          unrollScroll();
+        }
+      });
 
       if (coupleVideo) {
         // Freeze on the welcoming folded-hand (Namaskar) pose at 5.5s, then auto-open scroll after 3s
@@ -2198,17 +2211,23 @@ END:VCALENDAR`;
           scheduleAutoUnroll();
         });
 
-        // Allow tapping the scenery after roll-up to reopen the scroll cleanly
-        document.addEventListener('click', function(e) {
-          if (!isOpen && autoOpenTriggered && !e.target.closest('#musicToggleBtn, #ghibliBrideContainer, #ghibliModalOverlay, #royalScrollModal')) {
-            unrollScroll();
-          }
+        coupleVideo.addEventListener('error', handleVideoFallback);
+        coupleVideo.querySelectorAll('source').forEach((srcEl) => {
+          srcEl.addEventListener('error', handleVideoFallback);
         });
+        if (coupleVideo.error) {
+          handleVideoFallback();
+        }
 
         // Ensure playback starts on mobile power-saving states
         function resumeVideoOnTouch() {
           if (coupleVideo && coupleVideo.paused && coupleVideo.currentTime < 5.5) {
-            coupleVideo.play().catch(() => {});
+            const playPromise = coupleVideo.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+              playPromise.catch(() => {
+                handleVideoFallback();
+              });
+            }
           }
           if (!isMusicPlaying || (weddingAudio && weddingAudio.paused)) {
             startMusic();
@@ -2216,6 +2235,8 @@ END:VCALENDAR`;
         }
         window.addEventListener('touchstart', resumeVideoOnTouch, { once: true, passive: true });
         window.addEventListener('click', resumeVideoOnTouch, { once: true, passive: true });
+      } else {
+        handleVideoFallback();
       }
     
             /* Ghibli Bride Interactive Elements */
