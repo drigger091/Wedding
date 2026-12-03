@@ -1502,15 +1502,7 @@
 
   <main class="experience-container">
 
-    <!-- Bottom Action Bar (Unroll Royal Invitation) -->
-    <div class="bottom-open-bar" id="bottomOpenBar">
-      <button class="btn-royal-scroll-open" id="openInvitationBtn" aria-label="Open Royal Wedding Scroll">
-        <span class="btn-icon-scroll">📜</span>
-        <span class="btn-text">OPEN INVITATION</span>
-        <span class="btn-icon-sparkle">✨</span>
-      </button>
-      <div class="scroll-tap-hint">Tap to unroll the royal invitation</div>
-    </div>
+    <!-- Auto-unrolls 3s after couple folds hands -->
 
   </main>
 
@@ -1718,8 +1710,6 @@
       };
 
       /* DOM Elements */
-      const bottomOpenBar = document.getElementById('bottomOpenBar');
-      const openBtn = document.getElementById('openInvitationBtn');
       const royalScrollModal = document.getElementById('royalScrollModal');
       const scrollParchment = document.getElementById('scrollParchment');
       const topCloseBtn = document.getElementById('topCloseBtn');
@@ -2048,9 +2038,6 @@
         // 2. Apply cinematic depth-of-field soft blur to background scenery
         document.body.classList.add('scroll-unrolled');
 
-        // 3. Smoothly sink and fade out the bottom button bar
-        bottomOpenBar.classList.add('bar-hidden');
-
         // 4. Activate the royal scroll modal (unfurls with soft blur-to-sharp crossfade)
         royalScrollModal.classList.add('scroll-active');
 
@@ -2094,9 +2081,8 @@
         // 2. Restore background focus smoothly
         document.body.classList.remove('scroll-unrolled');
 
-        // 3. Re-show bottom open button smoothly
+        // 3. Reset scroll position cleanly
         setTimeout(() => {
-          bottomOpenBar.classList.remove('bar-hidden');
           if (scrollParchment) scrollParchment.scrollTop = 0;
         }, 480);
       }
@@ -2159,7 +2145,6 @@ END:VCALENDAR`;
       }
 
       /* Event Listeners */
-      openBtn.addEventListener('click', unrollScroll);
       if (musicToggleBtn) musicToggleBtn.addEventListener('click', toggleMusic);
       topCloseBtn.addEventListener('click', rollUpScroll);
       bottomRollUpBtn.addEventListener('click', rollUpScroll);
@@ -2185,16 +2170,39 @@ END:VCALENDAR`;
          BRIDE & GROOM WALKING ENTRANCE & HANDFOLD CONTROLLER
          ==================================================================== */
       const coupleVideo = document.getElementById('introCoupleVideo');
+      let autoOpenTriggered = false;
+      let autoOpenTimer = null;
+
+      function scheduleAutoUnroll() {
+        if (autoOpenTriggered) return;
+        autoOpenTriggered = true;
+        clearTimeout(autoOpenTimer);
+        autoOpenTimer = setTimeout(() => {
+          if (!isOpen) {
+            unrollScroll();
+          }
+        }, 3000);
+      }
+
       if (coupleVideo) {
-        // Freeze on the welcoming folded-hand (Namaskar) pose at ~6.8s
+        // Freeze on the welcoming folded-hand (Namaskar) pose at 5.5s, then auto-open scroll after 3s
         coupleVideo.addEventListener('timeupdate', function() {
           if (coupleVideo.currentTime >= 5.5) {
             coupleVideo.pause();
+            scheduleAutoUnroll();
           }
         });
 
         coupleVideo.addEventListener('ended', function() {
           coupleVideo.pause();
+          scheduleAutoUnroll();
+        });
+
+        // Allow tapping the scenery after roll-up to reopen the scroll cleanly
+        document.addEventListener('click', function(e) {
+          if (!isOpen && autoOpenTriggered && !e.target.closest('#musicToggleBtn, #ghibliBrideContainer, #ghibliModalOverlay, #royalScrollModal')) {
+            unrollScroll();
+          }
         });
 
         // Ensure playback starts on mobile power-saving states
