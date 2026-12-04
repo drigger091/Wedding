@@ -1876,7 +1876,42 @@
         ctx.restore();
       }
 
-      /* Ambient Twilight Firefly Particle (Organic Sinusoidal Drift) */
+      /* Helper: Draw subtle small 5-petal red/pink blossom */
+      function drawSubtleFlower(x, y, radius, rotation, opacity, palette) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rotation);
+        ctx.globalAlpha = opacity;
+        ctx.fillStyle = palette.petal;
+        ctx.shadowBlur = 4;
+        ctx.shadowColor = palette.glow;
+
+        for (let i = 0; i < 5; i++) {
+          ctx.save();
+          ctx.rotate((i * Math.PI * 2) / 5);
+          ctx.beginPath();
+          ctx.ellipse(0, -radius * 0.58, radius * 0.34, radius * 0.56, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Delicate warm center
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 0.24, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 232, 165, 0.9)';
+        ctx.shadowBlur = 0;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      /* Subtle Drifting Red & Pink Flowers (Gentle Romantic Breeze) */
+      const FLOWER_PALETTES = [
+        { petal: 'rgba(220, 53, 82, 0.85)', glow: 'rgba(220, 53, 82, 0.28)' },
+        { petal: 'rgba(198, 40, 68, 0.82)', glow: 'rgba(198, 40, 68, 0.25)' },
+        { petal: 'rgba(244, 130, 168, 0.85)', glow: 'rgba(244, 130, 168, 0.28)' },
+        { petal: 'rgba(250, 175, 200, 0.85)', glow: 'rgba(250, 175, 200, 0.25)' }
+      ];
+
       class AmbientParticle {
         constructor() {
           this.reset(true);
@@ -1884,49 +1919,35 @@
 
         reset(initial = false) {
           this.x = Math.random() * width;
-          this.y = initial ? Math.random() * height : height + 12;
-          this.size = Math.random() * 2.2 + 0.8;
-          this.speedY = Math.random() * 0.38 + 0.12;
+          this.y = initial ? Math.random() * height : -14;
+          this.size = Math.random() * 2.4 + 3.2;
+          this.speedY = Math.random() * 0.34 + 0.16;
           this.swayAngle = Math.random() * Math.PI * 2;
-          this.swaySpeed = Math.random() * 0.02 + 0.008;
-          this.swayAmp = Math.random() * 0.45 + 0.15;
-          this.opacity = Math.random() * 0.65 + 0.25;
-          this.pulse = Math.random() * Math.PI;
-          this.pulseSpeed = Math.random() * 0.02 + 0.008;
-          this.isAmber = Math.random() > 0.62;
-          this.isStar = Math.random() > 0.78;
+          this.swaySpeed = Math.random() * 0.015 + 0.006;
+          this.swayAmp = Math.random() * 0.35 + 0.12;
+          this.rotation = Math.random() * Math.PI * 2;
+          this.rotSpeed = (Math.random() - 0.5) * 0.014;
+          this.opacity = Math.random() * 0.28 + 0.24;
+          this.pulse = Math.random() * Math.PI * 2;
+          this.pulseSpeed = Math.random() * 0.015 + 0.005;
+          this.palette = FLOWER_PALETTES[Math.floor(Math.random() * FLOWER_PALETTES.length)];
         }
 
         update() {
-          this.y -= this.speedY;
+          this.y += this.speedY;
           this.swayAngle += this.swaySpeed;
           this.x += Math.sin(this.swayAngle) * this.swayAmp;
+          this.rotation += this.rotSpeed;
           this.pulse += this.pulseSpeed;
-          this.currentOpacity = Math.max(0.08, this.opacity * Math.sin(this.pulse));
+          this.currentOpacity = Math.max(0.14, this.opacity * (0.72 + 0.28 * Math.sin(this.pulse)));
 
-          if (this.y < -15 || this.x < -20 || this.x > width + 20) {
+          if (this.y > height + 16 || this.x < -20 || this.x > width + 20) {
             this.reset(false);
           }
         }
 
         draw() {
-          if (this.isStar) {
-            const starColor = this.isAmber ? '#ffc04d' : '#ffe882';
-            drawGoldenStar(this.x, this.y, this.size * 2, this.currentOpacity, starColor);
-          } else {
-            ctx.beginPath();
-            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-            if (this.isAmber) {
-              ctx.fillStyle = `rgba(255, 175, 65, ${this.currentOpacity})`;
-              ctx.shadowBlur = 8;
-              ctx.shadowColor = 'rgba(255, 130, 40, 0.75)';
-            } else {
-              ctx.fillStyle = `rgba(255, 235, 140, ${this.currentOpacity})`;
-              ctx.shadowBlur = 7;
-              ctx.shadowColor = 'rgba(255, 215, 0, 0.7)';
-            }
-            ctx.fill();
-          }
+          drawSubtleFlower(this.x, this.y, this.size, this.rotation, this.currentOpacity, this.palette);
         }
       }
 
@@ -1990,7 +2011,7 @@
         resizeCanvas();
         window.addEventListener('resize', resizeCanvas, { passive: true });
         
-        const count = window.innerWidth < 480 ? 32 : 50;
+        const count = window.innerWidth < 480 ? 18 : 28;
         ambientParticles = [];
         for (let i = 0; i < count; i++) {
           ambientParticles.push(new AmbientParticle());
