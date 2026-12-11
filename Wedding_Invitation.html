@@ -1031,86 +1031,98 @@
        ========================================================================== */
     .event-countdown-bar {
       position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
+      bottom: max(16px, env(safe-area-inset-bottom, 16px));
+      left: 50%;
+      transform: translateX(-50%);
       z-index: 25;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 14px;
-      padding: 44px 16px max(22px, env(safe-area-inset-bottom, 22px));
-      background: linear-gradient(to top, rgba(22, 3, 7, 0.74) 0%, rgba(22, 3, 7, 0.42) 58%, rgba(22, 3, 7, 0) 100%);
-      pointer-events: none;
+      gap: 7px;
+      padding: 9px 18px 10px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(66, 6, 15, 0.84) 0%, rgba(40, 3, 9, 0.90) 100%);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(212, 175, 55, 0.65);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55), inset 0 0 12px rgba(212, 175, 55, 0.14);
+      pointer-events: auto;
       opacity: 1;
-      transform: translateY(0);
       transition: opacity 0.45s ease, transform 0.45s ease;
+      max-width: calc(100vw - 24px);
     }
 
     body.scroll-unrolled .event-countdown-bar {
       opacity: 0;
       pointer-events: none;
-      transform: translateY(18px);
+      transform: translate(-50%, 18px);
     }
 
     .countdown-heading {
-      font-family: var(--font-sans);
-      font-size: 0.64rem;
-      font-weight: 500;
-      letter-spacing: 0.28em;
+      font-family: var(--font-royal);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
-      color: #e8d7aa;
-      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.75);
+      color: var(--gold-light);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
       white-space: nowrap;
     }
 
     .countdown-grid {
       display: flex;
-      align-items: baseline;
-      justify-content: center;
-      gap: 48px;
+      align-items: center;
+      gap: 8px;
     }
 
     .countdown-unit {
-      min-width: 56px;
+      min-width: 52px;
+      padding: 4px 8px 5px;
+      border-radius: 8px;
+      background: rgba(25, 2, 6, 0.58);
+      border: 1px solid rgba(212, 175, 55, 0.35);
       display: flex;
       flex-direction: column;
       align-items: center;
-      line-height: 1;
+      line-height: 1.1;
     }
 
     .countdown-value {
-      font-family: var(--font-body);
-      font-size: 3.1rem;
-      font-weight: 500;
-      font-variant-numeric: lining-nums tabular-nums;
-      font-feature-settings: "lnum" 1, "tnum" 1;
-      color: #fffdf8;
-      letter-spacing: 0.02em;
-      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
+      font-family: var(--font-royal);
+      font-size: 1.15rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #fff6d6;
+      text-shadow: 0 1px 6px rgba(212, 175, 55, 0.35);
     }
 
     .countdown-label {
       font-family: var(--font-sans);
-      font-size: 0.58rem;
-      font-weight: 500;
-      letter-spacing: 0.22em;
+      font-size: 0.56rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
-      color: #e8d7aa;
-      margin-top: 8px;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
+      color: var(--gold-primary);
+      margin-top: 2px;
+    }
+
+    .countdown-sep {
+      font-family: var(--font-royal);
+      font-size: 1rem;
+      font-weight: 700;
+      color: rgba(212, 175, 55, 0.7);
+      margin-bottom: 10px;
+      user-select: none;
     }
 
     .countdown-live-msg {
       display: none;
       font-family: var(--font-royal);
-      font-size: 0.9rem;
+      font-size: 0.82rem;
       font-weight: 600;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: #fffdf8;
-      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
-      padding: 6px 8px;
+      letter-spacing: 0.08em;
+      color: #fff6d6;
+      padding: 2px 6px;
       white-space: nowrap;
     }
 
@@ -1240,26 +1252,30 @@
 
     @media (max-width: 480px) {
       .event-countdown-bar {
-        padding: 32px 12px max(16px, env(safe-area-inset-bottom, 16px));
-        gap: 10px;
+        bottom: max(12px, env(safe-area-inset-bottom, 12px));
+        padding: 7px 12px 8px;
+        gap: 5px;
       }
       .countdown-heading {
-        font-size: 0.54rem;
-        letter-spacing: 0.22em;
+        font-size: 0.6rem;
+        letter-spacing: 0.12em;
       }
       .countdown-grid {
-        gap: 22px;
+        gap: 5px;
       }
       .countdown-unit {
         min-width: 44px;
+        padding: 3px 6px 4px;
       }
       .countdown-value {
-        font-size: 2.15rem;
+        font-size: 0.98rem;
       }
       .countdown-label {
         font-size: 0.5rem;
-        letter-spacing: 0.16em;
-        margin-top: 6px;
+      }
+      .countdown-sep {
+        font-size: 0.85rem;
+        margin-bottom: 8px;
       }
     }
     
@@ -1459,26 +1475,29 @@
 
     <!-- Auto-unrolls 3s after couple folds hands -->
     <div class="event-countdown-bar" id="eventCountdownBar" role="timer" aria-live="polite" aria-label="Countdown to the Wedding Ceremony">
-      <div class="countdown-heading">Until the Grand Celebration</div>
+      <div class="countdown-heading">Shubho Bibaho &middot; 18 Jan 2027</div>
       <div class="countdown-grid" id="countdownGrid">
         <div class="countdown-unit">
           <span class="countdown-value" id="cdDays">--</span>
           <span class="countdown-label">Days</span>
         </div>
+        <span class="countdown-sep" aria-hidden="true">:</span>
         <div class="countdown-unit">
           <span class="countdown-value" id="cdHours">--</span>
-          <span class="countdown-label">Hours</span>
+          <span class="countdown-label">Hrs</span>
         </div>
+        <span class="countdown-sep" aria-hidden="true">:</span>
         <div class="countdown-unit">
           <span class="countdown-value" id="cdMins">--</span>
-          <span class="countdown-label">Minutes</span>
+          <span class="countdown-label">Min</span>
         </div>
+        <span class="countdown-sep" aria-hidden="true">:</span>
         <div class="countdown-unit">
           <span class="countdown-value" id="cdSecs">--</span>
-          <span class="countdown-label">Seconds</span>
+          <span class="countdown-label">Sec</span>
         </div>
       </div>
-      <div class="countdown-live-msg" id="countdownLiveMsg">Shubho Bibaho Celebrations Underway</div>
+      <div class="countdown-live-msg" id="countdownLiveMsg">✨ Shubho Bibaho Celebrations Underway ✨</div>
     </div>
 
   </main>
